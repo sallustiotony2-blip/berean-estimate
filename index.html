@@ -55,7 +55,7 @@ tr.tot td{font-weight:700;font-size:17px;border-bottom:0}
 <span>Underlayment needed</span><input type="checkbox" id="ul" style="width:22px;height:22px">
 <span>Move furniture</span><input type="checkbox" id="fu" style="width:22px;height:22px">
 </div>
-<p class="note">Minimum labor: $150 for carpet, $250 for hard surface. Underlayment and furniture moving are priced at the measure. Floor prep starts at $100 and is confirmed at the measure.</p>
+<p class="note">Minimum labor per job: $150 for carpet only, $250 when any hard surface is included. Underlayment and furniture moving are priced at the measure. Floor prep starts at $100 and is confirmed at the measure.</p>
 <h2 style="margin-top:18px">3 · Get your quote</h2>
 <div class="row"><div><label>Name</label><input id="nm"></div><div><label>Phone</label><input id="ph" type="tel" inputmode="numeric" maxlength="12" placeholder="614-555-1234"></div></div>
 <label>Email</label><input id="em" type="email" placeholder="so Tony can email your quote">
@@ -107,11 +107,11 @@ function add(){const i=D.items[sel],car=i.lab==='carpet';let a,cw,cl;
  if($('pp')&&+$('pp').value>=0){const p=D.pad[+$('pp').value];L.items.push({t:'Pad: '+p.n+' ('+sy+' sq yd)',amt:a*p.p})}
  if(i.lab==='tile'){const t=TL[$('tl').value];L.name+=' ('+t[1].toLowerCase()+')';L.items.push({t:t[1]+' tile installation ($'+t[0].toFixed(2)+'/sq ft) — '+aw+' sq ft (incl. 10% waste)',amt:aw*t[0],lk:'h'})}else if(i.lab){L.items.push({t:LAB[i.lab].t+(car?' — '+sy+' sq yd':' — '+aw+' sq ft (incl. 10% waste)'),amt:car?sy*8:aw*LAB[i.lab].r,lk:(car||i.lab==='ct')?'c':'h'})}else L.items.push({t:'Installation: priced at the measure',amt:0,tbd:1});
  lines.push(L);save();sel=null;$('pick').classList.add('hide');render();draw()}
-const MIN={c:[150,'carpet'],h:[250,'hard surface']};
-const labItems=k=>lines.flatMap(L=>L.items.filter(x=>x.lk===k));
-const labSum=k=>labItems(k).reduce((b,x)=>b+x.amt,0);
-function disp(x){if(x.lk){const [m]=MIN[x.lk],its=labItems(x.lk),v=labSum(x.lk);if(its.length===1&&v<m)return {t:x.t.split(' — ')[0].replace(/\s*\(.*?\)/,'')+' — minimum labor charge',amt:m}}return x}
-function extras(){const out=[];Object.entries(MIN).forEach(([k,[m,n]])=>{const v=labSum(k);if(labItems(k).length>1&&v>0&&v<m)out.push({t:'Minimum '+n+' labor charge ($'+m+') — adjustment',amt:m-v})});for(const k in EX){const n=+$(k).value||0;if(n>0)out.push({t:EX[k][1]+' ('+n+' '+EX[k][2]+' × '+money(EX[k][0])+')',amt:n*EX[k][0]})}
+const allLab=()=>lines.flatMap(L=>L.items.filter(x=>x.lk));
+const minLab=()=>allLab().some(x=>x.lk==='h')?250:150;
+const labTot=()=>allLab().reduce((b,x)=>b+x.amt,0);
+function disp(x){if(x.lk){const its=allLab(),m=minLab();if(its.length===1&&labTot()<m)return {t:x.t.split(' — ')[0].replace(/\s*\(.*?\)/,'')+' — minimum labor charge',amt:m}}return x}
+function extras(){const out=[];{const its=allLab(),m=minLab(),v=labTot();if(its.length>1&&v<m)out.push({t:'Minimum labor charge ($'+m+(m===250?', hard surface job':', carpet job')+') — adjustment',amt:m-v})}for(const k in EX){const n=+$(k).value||0;if(n>0)out.push({t:EX[k][1]+' ('+n+' '+EX[k][2]+' × '+money(EX[k][0])+')',amt:n*EX[k][0]})}
  if($('pr').checked)out.push({t:'Floor prep / leveling (minimum)',amt:100});if($('mr').checked)out.push({t:'Moisture reading',amt:150});if($('ul').checked)out.push({t:'Underlayment: priced at the measure',amt:0,tbd:1});if($('fu').checked)out.push({t:'Move furniture: priced at the measure',amt:0,tbd:1});return out}
 function draw(){let t=0,rows='';lines.forEach((L,k)=>{rows+=`<tr><td colspan="2"><b>${L.name}</b> <button class="x" data-x="${k}" title="Remove">✕</button></td></tr>`;L.items.forEach(y=>{const x=disp(y);t+=x.amt;rows+=`<tr><td>${x.t}</td><td class="a">${y.tbd?'TBD':money(x.amt)}</td></tr>`})});
  const ex=extras();if(ex.length){rows+='<tr><td colspan="2"><b>Extras</b></td></tr>';ex.forEach(x=>{t+=x.amt;rows+=`<tr><td>${x.t}</td><td class="a">${x.tbd?'TBD':money(x.amt)}</td></tr>`})}
