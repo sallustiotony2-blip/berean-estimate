@@ -107,9 +107,13 @@ function add(){const i=D.items[sel],car=i.lab==='carpet';let a,cw,cl;
  if($('pp')&&+$('pp').value>=0){const p=D.pad[+$('pp').value];L.items.push({t:'Pad: '+p.n+' ('+sy+' sq yd)',amt:a*p.p})}
  if(i.lab==='tile'){const t=TL[$('tl').value];L.name+=' ('+t[1].toLowerCase()+')';L.items.push({t:t[1]+' tile installation ($'+t[0].toFixed(2)+'/sq ft) — '+aw+' sq ft (incl. 10% waste)',amt:aw*t[0],lk:'h'})}else if(i.lab){L.items.push({t:LAB[i.lab].t+(car?' — '+sy+' sq yd':' — '+aw+' sq ft (incl. 10% waste)'),amt:car?sy*8:aw*LAB[i.lab].r,lk:(car||i.lab==='ct')?'c':'h'})}else L.items.push({t:'Installation: priced at the measure',amt:0,tbd:1});
  lines.push(L);save();sel=null;$('pick').classList.add('hide');render();draw()}
-function extras(){const out=[];const sum=k=>lines.reduce((a,L)=>a+L.items.filter(x=>x.lk===k).reduce((b,x)=>b+x.amt,0),0);[['c',150,'carpet'],['h',250,'hard surface']].forEach(([k,m,n])=>{const v=sum(k);if(v>0&&v<m)out.push({t:'Minimum '+n+' labor charge ($'+m+') — adjustment',amt:m-v})});for(const k in EX){const n=+$(k).value||0;if(n>0)out.push({t:EX[k][1]+' ('+n+' '+EX[k][2]+' × '+money(EX[k][0])+')',amt:n*EX[k][0]})}
+const MIN={c:[150,'carpet'],h:[250,'hard surface']};
+const labItems=k=>lines.flatMap(L=>L.items.filter(x=>x.lk===k));
+const labSum=k=>labItems(k).reduce((b,x)=>b+x.amt,0);
+function disp(x){if(x.lk){const [m]=MIN[x.lk],its=labItems(x.lk),v=labSum(x.lk);if(its.length===1&&v<m)return {t:x.t.split(' — ')[0].replace(/\s*\(.*?\)/,'')+' — minimum labor charge',amt:m}}return x}
+function extras(){const out=[];Object.entries(MIN).forEach(([k,[m,n]])=>{const v=labSum(k);if(labItems(k).length>1&&v>0&&v<m)out.push({t:'Minimum '+n+' labor charge ($'+m+') — adjustment',amt:m-v})});for(const k in EX){const n=+$(k).value||0;if(n>0)out.push({t:EX[k][1]+' ('+n+' '+EX[k][2]+' × '+money(EX[k][0])+')',amt:n*EX[k][0]})}
  if($('pr').checked)out.push({t:'Floor prep / leveling (minimum)',amt:100});if($('mr').checked)out.push({t:'Moisture reading',amt:150});if($('ul').checked)out.push({t:'Underlayment: priced at the measure',amt:0,tbd:1});if($('fu').checked)out.push({t:'Move furniture: priced at the measure',amt:0,tbd:1});return out}
-function draw(){let t=0,rows='';lines.forEach((L,k)=>{rows+=`<tr><td colspan="2"><b>${L.name}</b> <button class="x" data-x="${k}" title="Remove">✕</button></td></tr>`;L.items.forEach(x=>{t+=x.amt;rows+=`<tr><td>${x.t}</td><td class="a">${x.tbd?'TBD':money(x.amt)}</td></tr>`})});
+function draw(){let t=0,rows='';lines.forEach((L,k)=>{rows+=`<tr><td colspan="2"><b>${L.name}</b> <button class="x" data-x="${k}" title="Remove">✕</button></td></tr>`;L.items.forEach(y=>{const x=disp(y);t+=x.amt;rows+=`<tr><td>${x.t}</td><td class="a">${y.tbd?'TBD':money(x.amt)}</td></tr>`})});
  const ex=extras();if(ex.length){rows+='<tr><td colspan="2"><b>Extras</b></td></tr>';ex.forEach(x=>{t+=x.amt;rows+=`<tr><td>${x.t}</td><td class="a">${x.tbd?'TBD':money(x.amt)}</td></tr>`})}
  rows+=lines.length||ex.length?`<tr class="tot"><td>Estimated total</td><td class="a">${money(t)}</td></tr>`:'<tr><td class="note">Nothing added yet — pick a floor on the left.</td></tr>';
  $('tbl').tBodies[0].innerHTML=rows;return t}
@@ -117,7 +121,7 @@ $('tbl').onclick=e=>{if(e.target.dataset.x!=null){lines.splice(+e.target.dataset
 document.querySelectorAll('.ao input').forEach(x=>x.oninput=x.onchange=draw);
 $('clr').onclick=()=>{lines=[];save();document.querySelectorAll('.ao input').forEach(x=>x.type==='checkbox'?x.checked=false:x.value='');draw()};
 function text(){const t=draw();let s='Estimate request\nName: '+$('nm').value+'\nPhone: '+$('ph').value+'\nEmail: '+$('em').value+'\nAddress: '+$('ad').value+'\n\n';
- lines.forEach(L=>{s+=L.name+'\n';L.items.forEach(x=>s+='  - '+x.t+': '+(x.tbd?'TBD':money(x.amt))+'\n')});
+ lines.forEach(L=>{s+=L.name+'\n';L.items.forEach(y=>{const x=disp(y);s+='  - '+x.t+': '+(y.tbd?'TBD':money(x.amt))+'\n'})});
  const ex=extras();if(ex.length){s+='Extras\n';ex.forEach(x=>s+='  - '+x.t+': '+(x.tbd?'TBD':money(x.amt))+'\n')}
  return s+'\nEstimated total: '+money(t)+'\nNotes: '+$('nt').value}
 $('send').onclick=async()=>{if(!$('nm').value.trim()||!$('ph').value.trim())return alert('Please add your name and phone so Tony can reach you.');
