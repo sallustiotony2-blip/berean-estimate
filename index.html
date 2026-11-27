@@ -56,7 +56,7 @@ tr.tot td{font-weight:700;font-size:17px;border-bottom:0}
 </div>
 <p class="note">Underlayment and furniture moving are priced at the measure. Floor prep starts at $100 and is confirmed at the measure.</p>
 <h2 style="margin-top:18px">3 · Get your quote</h2>
-<div class="row"><div><label>Name</label><input id="nm"></div><div><label>Phone</label><input id="ph" type="tel"></div></div>
+<div class="row"><div><label>Name</label><input id="nm"></div><div><label>Phone</label><input id="ph" type="tel" inputmode="numeric" maxlength="12" placeholder="614-555-1234"></div></div>
 <label>Email</label><input id="em" type="email" placeholder="so Tony can email your quote">
 <label>Address / city</label><input id="ad">
 <label>Anything else? (rooms, timing, questions)</label><textarea id="nt" rows="2"></textarea>
@@ -123,5 +123,6 @@ $('send').onclick=async()=>{if(!$('nm').value.trim()||!$('ph').value.trim())retu
  try{const r=await fetch('https://formsubmit.co/ajax/'+TONY,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({_subject:'Berean Flooring estimate request – '+$('nm').value.trim(),...($('em').value.includes('@')?{_replyto:$('em').value.trim(),email:$('em').value.trim()}:{}),_template:'box',_captcha:'false',Details:text()})});
   const j=await r.json().catch(()=>({}));if(!r.ok||j.success===false||j.success==='false')throw new Error(j.message||('HTTP '+r.status));$('sent').innerHTML='<b>✓ Sent!</b> Tony will call you to set up a free measure.'}
  catch(e){console.log('send failed',e&&e.message);const m='mailto:'+TONY+'?subject='+encodeURIComponent('Berean Flooring estimate request – '+$('nm').value.trim())+'&body='+encodeURIComponent(text());$('sent').innerHTML='Couldn’t send automatically. <a href="'+m+'">Tap here to send it from your email</a>, or call/text Tony at <a href="tel:6145575568">614-557-5568</a>.'}b.disabled=false};
+$('ph').oninput=()=>{const d=$('ph').value.replace(/\D/g,'').replace(/^1(?=\d{10})/,'').slice(0,10);$('ph').value=d.length>6?d.slice(0,3)+'-'+d.slice(3,6)+'-'+d.slice(6):d.length>3?d.slice(0,3)+'-'+d.slice(3):d};
 render();draw();
 </script></body></html>
