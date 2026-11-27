@@ -26,9 +26,10 @@ tr.tot td{font-weight:700;font-size:17px;border-bottom:0}
 .ao{display:grid;grid-template-columns:1fr 90px;gap:6px 10px;align-items:center;font-size:15px}.ao input{padding:7px 9px}
 .note{font-size:13px;color:var(--mute)}.warn{color:var(--warn);font-size:13px}
 .hide{display:none}
+.bigph{margin-top:14px;text-align:center;font-size:18px;font-weight:600;color:var(--mute)}.bigph a{display:inline-block;font-size:34px;font-weight:800;color:var(--acc);text-decoration:none;letter-spacing:.02em}.bigph.top{text-align:left;margin-top:8px;font-size:17px}.bigph.top a{font-size:26px}
 </style></head><body>
 <header><h1>Berean Flooring — Installed Flooring Estimate</h1>
-<p>Pick your flooring, enter your square footage, and see an installed price. Material + professional installation by Tony, second generation installer · <a href="tel:6145575568">614-557-5568</a></p></header>
+<p>Pick your flooring, enter your room size, and see an installed price. Material + professional installation by Tony, second generation installer.</p><div class="bigph top">Call or text Tony: <a href="tel:6145575568">614-557-5568</a></div></header>
 <main>
 <section class="card"><h2>1 · Choose flooring</h2>
 <input id="q" placeholder="Search a color or style — e.g. gray, oak, Trailblaze">
@@ -60,8 +61,9 @@ tr.tot td{font-weight:700;font-size:17px;border-bottom:0}
 <label>Email</label><input id="em" type="email" placeholder="so Tony can email your quote">
 <label>Address / city</label><input id="ad">
 <label>Anything else? (rooms, timing, questions)</label><textarea id="nt" rows="2"></textarea>
-<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="send">Request my free measure &amp; quote</button><a class="btn ghost" href="tel:6145575568" style="text-decoration:none">Call Tony</a><button class="btn ghost" id="clr">Clear</button></div>
+<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="send">Request my free measure &amp; quote</button><a class="btn ghost" href="tel:6145575568" style="text-decoration:none">Call Tony: 614-557-5568</a><button class="btn ghost" id="clr">Clear</button></div>
 <div id="sent" class="note" style="margin-top:8px"></div>
+<div class="bigph">Call or text Tony<br><a href="tel:6145575568">614-557-5568</a></div>
 <p class="note">This is an estimate. Final price is confirmed after a free on-site measure. Carpet is figured from roll width × length. Hard surface adds 10% for cuts and waste to both material and installation, and material rounds up to full cartons.</p>
 </section></main>
 <script>
