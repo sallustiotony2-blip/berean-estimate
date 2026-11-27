@@ -57,6 +57,7 @@ tr.tot td{font-weight:700;font-size:17px;border-bottom:0}
 <p class="note">Underlayment and furniture moving are priced at the measure. Floor prep starts at $100 and is confirmed at the measure.</p>
 <h2 style="margin-top:18px">3 · Get your quote</h2>
 <div class="row"><div><label>Name</label><input id="nm"></div><div><label>Phone</label><input id="ph" type="tel"></div></div>
+<label>Email</label><input id="em" type="email" placeholder="so Tony can email your quote">
 <label>Address / city</label><input id="ad">
 <label>Anything else? (rooms, timing, questions)</label><textarea id="nt" rows="2"></textarea>
 <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="send">Request my free measure &amp; quote</button><a class="btn ghost" href="tel:6145575568" style="text-decoration:none">Call Tony</a><button class="btn ghost" id="clr">Clear</button></div>
@@ -113,14 +114,14 @@ function draw(){let t=0,rows='';lines.forEach((L,k)=>{rows+=`<tr><td colspan="2"
 $('tbl').onclick=e=>{if(e.target.dataset.x!=null){lines.splice(+e.target.dataset.x,1);save();draw()}};
 document.querySelectorAll('.ao input').forEach(x=>x.oninput=x.onchange=draw);
 $('clr').onclick=()=>{lines=[];save();document.querySelectorAll('.ao input').forEach(x=>x.type==='checkbox'?x.checked=false:x.value='');draw()};
-function text(){const t=draw();let s='Estimate request\nName: '+$('nm').value+'\nPhone: '+$('ph').value+'\nAddress: '+$('ad').value+'\n\n';
+function text(){const t=draw();let s='Estimate request\nName: '+$('nm').value+'\nPhone: '+$('ph').value+'\nEmail: '+$('em').value+'\nAddress: '+$('ad').value+'\n\n';
  lines.forEach(L=>{s+=L.name+'\n';L.items.forEach(x=>s+='  - '+x.t+': '+(x.tbd?'TBD':money(x.amt))+'\n')});
  const ex=extras();if(ex.length){s+='Extras\n';ex.forEach(x=>s+='  - '+x.t+': '+(x.tbd?'TBD':money(x.amt))+'\n')}
  return s+'\nEstimated total: '+money(t)+'\nNotes: '+$('nt').value}
 $('send').onclick=async()=>{if(!$('nm').value.trim()||!$('ph').value.trim())return alert('Please add your name and phone so Tony can reach you.');
  const b=$('send');b.disabled=true;$('sent').textContent='Sending…';
- try{const r=await fetch('https://formsubmit.co/ajax/'+TONY,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({_subject:'Berean Flooring estimate request – '+$('nm').value.trim(),_template:'box',_captcha:'false',Details:text()})});
-  const j=await r.json().catch(()=>({}));if(!r.ok||j.success===false||j.success==='false')throw 0;$('sent').innerHTML='<b>✓ Sent!</b> Tony will call you to set up a free measure.'}
- catch(e){$('sent').innerHTML='Didn’t send — please call or text Tony at <a href="tel:6145575568">614-557-5568</a>.'}b.disabled=false};
+ try{const r=await fetch('https://formsubmit.co/ajax/'+TONY,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({_subject:'Berean Flooring estimate request – '+$('nm').value.trim(),...($('em').value.includes('@')?{_replyto:$('em').value.trim(),email:$('em').value.trim()}:{}),_template:'box',_captcha:'false',Details:text()})});
+  const j=await r.json().catch(()=>({}));if(!r.ok||j.success===false||j.success==='false')throw new Error(j.message||('HTTP '+r.status));$('sent').innerHTML='<b>✓ Sent!</b> Tony will call you to set up a free measure.'}
+ catch(e){console.log('send failed',e&&e.message);const m='mailto:'+TONY+'?subject='+encodeURIComponent('Berean Flooring estimate request – '+$('nm').value.trim())+'&body='+encodeURIComponent(text());$('sent').innerHTML='Couldn’t send automatically. <a href="'+m+'">Tap here to send it from your email</a>, or call/text Tony at <a href="tel:6145575568">614-557-5568</a>.'}b.disabled=false};
 render();draw();
 </script></body></html>
