@@ -26,6 +26,7 @@ tr.tot td{font-weight:700;font-size:17px;border-bottom:0}
 .ao{display:grid;grid-template-columns:1fr 90px;gap:6px 10px;align-items:center;font-size:15px}.ao input{padding:7px 9px}
 .note{font-size:13px;color:var(--mute)}.warn{color:var(--warn);font-size:13px}
 .hide{display:none}
+.okmsg{font-size:22px;font-weight:700;color:var(--acc);background:var(--acc2);border-radius:12px;padding:14px 16px;margin-top:6px;line-height:1.3}.failmsg{font-size:20px;font-weight:700;color:#8a2b2b;margin:6px 0 10px}.bigcall{display:block;text-align:center;background:var(--acc);color:#fff;font-size:24px;font-weight:800;padding:18px;border-radius:14px;text-decoration:none}
 .bigph{margin-top:14px;text-align:center;font-size:18px;font-weight:600;color:var(--mute)}.bigph a{display:inline-block;font-size:34px;font-weight:800;color:var(--acc);text-decoration:none;letter-spacing:.02em}.bigph.top{text-align:left;margin-top:8px;font-size:17px}.bigph.top a{font-size:26px}
 </style></head><body>
 <header><h1>Berean Flooring — Installed Flooring Estimate</h1>
@@ -96,14 +97,17 @@ function showPick(){const i=D.items[sel],car=i.lab==='carpet';
  <div class="note" id="syl" style="margin-top:6px">Enter the length of carpet off the roll. Add a few inches for trimming.</div>`:`<label>Room width</label><div class="row"><input id="rw1" type="number" min="0" placeholder="feet"><input id="rw2" type="number" min="0" max="11" placeholder="inches"></div><label>Room length</label><div class="row"><input id="rl1" type="number" min="0" placeholder="feet"><input id="rl2" type="number" min="0" max="11" placeholder="inches"></div>
  <label>Square footage (fills in from the room size, or type it)</label><input id="pa" type="number" min="0" placeholder="e.g. 450"><div class="note">More than one room? Add each room separately.</div>`}
  ${car?`<label>Carpet pad</label><select id="pp">${D.pad.map((p,k)=>`<option value="${k}"${/7\/16" 6 lb/i.test(p.n)?' selected':''}>${p.n} — ${money(p.p)}/sf</option>`).join('')}<option value="-1">No pad</option></select>`:''}
+ <label>Subfloor type</label><select id="sf"><option value="">Choose one…</option><option>Wood</option><option>Concrete</option><option>Not sure</option></select>
  <div style="margin-top:10px"><button class="btn" id="add">Add to estimate</button></div>`;
  $('add').onclick=add;if(!car){const r=()=>{const w=(+$('rw1').value||0)+(+$('rw2').value||0)/12,l=(+$('rl1').value||0)+(+$('rl2').value||0)/12;if(w>0&&l>0)$('pa').value=Math.round(w*l*100)/100};['rw1','rw2','rl1','rl2'].forEach(k=>$(k).oninput=r)}if(car){const u=()=>{const l=(+$('lf').value||0)+(+$('li').value||0)/12,w=+$('rw').value;$('syl').textContent=l>0?fw(w).replace(' wide','')+' × '+(+$('lf').value||0)+"'"+((+$('li').value||0)?(+$('li').value)+'"':'')+' = '+(Math.round(w*l/9*100)/100)+' sq yd':'Enter the length of carpet off the roll. Add a few inches for trimming.'};['rw','lf','li'].forEach(k=>$(k).oninput=$(k).onchange=u)}}
 function add(){const i=D.items[sel],car=i.lab==='carpet';let a,cw,cl;
  if(car){cw=+$('rw').value;cl=(+$('lf').value||0)+(+$('li').value||0)/12;if(!(cl>0))return alert('Enter the length needed');a=cw*cl}else{a=+$('pa').value||0;if(!(a>0))return alert('Enter the square footage')}
  const sy=Math.round(a/9*100)/100,aw=Math.round(a*1.10*100)/100,cut=car?fw(cw).replace(' wide','')+' × '+(+$('lf').value||0)+"'"+((+$('li').value||0)?(+$('li').value)+'"':''):'';
  let mq=a*1.10,mt;if(car){mq=a;mt=cut+' = '+sy+' sq yd ('+Math.round(a*100)/100+' sq ft)'}else if(i.u==='sy'){mq=Math.ceil(a*1.10/9);mt=mq+' sq yd'}else if(i.ctn){const c=Math.ceil(a*1.10/i.ctn);mq=Math.round(c*i.ctn*100)/100;mt=c+' cartons ('+mq+' sq ft)'}else{mq=Math.ceil(mq);mt=mq+' sq ft'}
+ if(!$('sf').value){alert('Please choose the subfloor type (wood or concrete).');return}
+ const sfl=' — '+$('sf').value.toLowerCase()+' subfloor';
  const rs=!car&&$('rw1').value&&$('rl1').value?' — room '+(+$('rw1').value)+"'"+((+$('rw2').value)?(+$('rw2').value)+'"':'')+' × '+(+$('rl1').value)+"'"+((+$('rl2').value)?(+$('rl2').value)+'"':''):'';
- const L={name:name(i)+($('pc')?' — '+$('pc').value:'')+rs,items:[{t:'Material: '+mt,amt:mq*i.p}]};
+ const L={name:name(i)+($('pc')?' — '+$('pc').value:'')+rs+sfl,items:[{t:'Material: '+mt,amt:mq*i.p}]};
  if($('pp')&&+$('pp').value>=0){const p=D.pad[+$('pp').value];L.items.push({t:'Pad: '+p.n+' ('+sy+' sq yd)',amt:a*p.p})}
  if(i.lab==='tile'){const t=TL[$('tl').value];L.name+=' ('+t[1].toLowerCase()+')';L.items.push({t:t[1]+' tile installation ($'+t[0].toFixed(2)+'/sq ft) — '+aw+' sq ft (incl. 10% waste)',amt:aw*t[0],lk:'h'})}else if(i.lab){L.items.push({t:LAB[i.lab].t+(car?' — '+sy+' sq yd':' — '+aw+' sq ft (incl. 10% waste)'),amt:car?sy*8:aw*LAB[i.lab].r,lk:(car||i.lab==='ct')?'c':'h'})}else L.items.push({t:'Installation: priced at the measure',amt:0,tbd:1});
  lines.push(L);save();sel=null;$('pick').classList.add('hide');render();draw()}
@@ -127,8 +131,8 @@ function text(){const t=draw();let s='Estimate request\nName: '+$('nm').value+'\
 $('send').onclick=async()=>{if(!$('nm').value.trim()||!$('ph').value.trim())return alert('Please add your name and phone so Tony can reach you.');
  const b=$('send');b.disabled=true;$('sent').textContent='Sending…';
  try{const r=await fetch('https://formsubmit.co/ajax/'+TONY,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({_subject:'Berean Flooring estimate request – '+$('nm').value.trim(),...($('em').value.includes('@')?{_replyto:$('em').value.trim(),email:$('em').value.trim()}:{}),_template:'box',_captcha:'false',Details:text()})});
-  const j=await r.json().catch(()=>({}));if(!r.ok||j.success===false||j.success==='false')throw new Error(j.message||('HTTP '+r.status));$('sent').innerHTML='<b>✓ Sent!</b> Tony will call you to set up a free measure.'}
- catch(e){console.log('send failed',e&&e.message);const m='mailto:'+TONY+'?subject='+encodeURIComponent('Berean Flooring estimate request – '+$('nm').value.trim())+'&body='+encodeURIComponent(text());$('sent').innerHTML='Couldn’t send automatically. <a href="'+m+'">Tap here to send it from your email</a>, or call/text Tony at <a href="tel:6145575568">614-557-5568</a>.'}b.disabled=false};
+  const j=await r.json().catch(()=>({}));if(!r.ok||j.success===false||j.success==='false')throw new Error(j.message||('HTTP '+r.status));$('sent').innerHTML='<div class="okmsg">✓ Sent! Tony will be reaching out to set up your free measure.</div>'}
+ catch(e){console.log('send failed',e&&e.message);const m='mailto:'+TONY+'?subject='+encodeURIComponent('Berean Flooring estimate request – '+$('nm').value.trim())+'&body='+encodeURIComponent(text());$('sent').innerHTML='<div class="failmsg">Your request didn’t go through. Please call Tony:</div><a class="bigcall" href="tel:6145575568">📞 Call Tony<br><span style="white-space:nowrap">614-557-5568</span></a><div class="note" style="margin-top:8px">Or <a href="'+m+'">send it from your own email</a>.</div>'}b.disabled=false};
 $('ph').oninput=()=>{const d=$('ph').value.replace(/\D/g,'').replace(/^1(?=\d{10})/,'').slice(0,10);$('ph').value=d.length>6?d.slice(0,3)+'-'+d.slice(3,6)+'-'+d.slice(6):d.length>3?d.slice(0,3)+'-'+d.slice(3):d};
 render();draw();
 </script></body></html>
