@@ -56,7 +56,7 @@ tr.tot td{font-weight:700;font-size:17px;border-bottom:0}
 <span>Underlayment needed</span><input type="checkbox" id="ul" style="width:22px;height:22px">
 <span>Move furniture</span><input type="checkbox" id="fu" style="width:22px;height:22px">
 </div>
-<p class="note">Minimum labor per job: $150 for carpet only, $250 when any hard surface is included. Underlayment and furniture moving are priced at the measure. Floor prep starts at $100 and is confirmed at the measure.</p>
+<p class="note">Carpet on a concrete subfloor adds $1.50/sq yd to installation. Minimum labor per job: $150 for carpet only, $250 when any hard surface is included. Underlayment and furniture moving are priced at the measure. Floor prep starts at $100 and is confirmed at the measure.</p>
 <h2 style="margin-top:18px">3 · Get your quote</h2>
 <div class="row"><div><label>Name</label><input id="nm"></div><div><label>Phone</label><input id="ph" type="tel" inputmode="numeric" maxlength="12" placeholder="614-555-1234"></div></div>
 <label>Email</label><input id="em" type="email" placeholder="so Tony can email your quote">
@@ -109,7 +109,7 @@ function add(){const i=D.items[sel],car=i.lab==='carpet';let a,cw,cl;
  const rs=!car&&$('rw1').value&&$('rl1').value?' — room '+(+$('rw1').value)+"'"+((+$('rw2').value)?(+$('rw2').value)+'"':'')+' × '+(+$('rl1').value)+"'"+((+$('rl2').value)?(+$('rl2').value)+'"':''):'';
  const L={name:name(i)+($('pc')?' — '+$('pc').value:'')+rs+sfl,items:[{t:'Material: '+mt,amt:mq*i.p}]};
  if($('pp')&&+$('pp').value>=0){const p=D.pad[+$('pp').value];L.items.push({t:'Pad: '+p.n+' ('+sy+' sq yd)',amt:a*p.p})}
- if(i.lab==='tile'){const t=TL[$('tl').value];L.name+=' ('+t[1].toLowerCase()+')';L.items.push({t:t[1]+' tile installation ($'+t[0].toFixed(2)+'/sq ft) — '+aw+' sq ft (incl. 10% waste)',amt:aw*t[0],lk:'h'})}else if(i.lab){L.items.push({t:LAB[i.lab].t+(car?' — '+sy+' sq yd':' — '+aw+' sq ft (incl. 10% waste)'),amt:car?sy*8:aw*LAB[i.lab].r,lk:(car||i.lab==='ct')?'c':'h'})}else L.items.push({t:'Installation: priced at the measure',amt:0,tbd:1});
+ if(i.lab==='tile'){const t=TL[$('tl').value];L.name+=' ('+t[1].toLowerCase()+')';L.items.push({t:t[1]+' tile installation ($'+t[0].toFixed(2)+'/sq ft) — '+aw+' sq ft (incl. 10% waste)',amt:aw*t[0],lk:'h'})}else if(i.lab){const cc=car&&$('sf').value==='Concrete';L.items.push({t:LAB[i.lab].t+(cc?' + $1.50/sq yd concrete subfloor':'')+(car?' — '+sy+' sq yd':' — '+aw+' sq ft (incl. 10% waste)'),amt:car?sy*(8+(cc?1.5:0)):aw*LAB[i.lab].r,lk:(car||i.lab==='ct')?'c':'h'})}else L.items.push({t:'Installation: priced at the measure',amt:0,tbd:1});
  lines.push(L);save();sel=null;$('pick').classList.add('hide');render();draw()}
 const allLab=()=>lines.flatMap(L=>L.items.filter(x=>x.lk));
 const minLab=()=>allLab().some(x=>x.lk==='h')?250:150;
